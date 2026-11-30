@@ -3,6 +3,9 @@ name: Milliygram iOS
 on:
   workflow_dispatch:
     inputs:
+      runner:
+        description: "Runner label (xcode-27 | macos-latest | macos-26)"
+        default: "xcode-27"
       noprofiles:
         description: "Simulator: provisioning profillarsiz (1/0)"
         default: "1"
@@ -12,7 +15,7 @@ on:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: ${{ github.event.inputs.runner || 'xcode-27' }}
     timeout-minutes: 360
 
     steps:
@@ -23,6 +26,7 @@ jobs:
 
       - name: Tools info
         run: |
+          ls /Applications | grep -i xcode
           xcodebuild -version
           sw_vers
           df -h /
