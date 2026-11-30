@@ -3,9 +3,12 @@ name: Milliygram iOS
 on:
   workflow_dispatch:
     inputs:
+      noprofiles:
+        description: "Simulator: provisioning profillarsiz (1/0)"
+        default: "1"
       configuration:
         description: "Bazel configuration (release_arm64 | debug_sim_arm64)"
-        default: "release_arm64"
+        default: "debug_sim_arm64"
 
 jobs:
   build:
@@ -50,6 +53,7 @@ jobs:
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> $GITHUB_ENV
 
           CONFIG=build-system/appstore-configuration.json
+          NOPROF=""; [ "${{ github.event.inputs.noprofiles || '1' }}" = "1" ] && NOPROF="--disableProvisioningProfiles"
           python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
           python3 -u build-system/Make/Make.py \
             --overrideXcodeVersion \
@@ -58,10 +62,10 @@ jobs:
             --configurationPath="$CONFIG" \
             --codesigningInformationPath=build-system/fake-codesigning \
             --configuration=${{ github.event.inputs.configuration || 'release_arm64' }} \
-            --buildNumber="$BUILD_NUMBER"
+            --buildNumber="$BUILD_NUMBER" $NOPROF
 
           mkdir -p $GITHUB_WORKSPACE/out
-          cp bazel-bin/Telegram/Telegram.ipa $GITHUB_WORKSPACE/out/ || true
+          cp bazel-bin/Telegram/Telegram.ipa $GITHUB_WORKSPACE/out/ || find bazel-bin/Telegram -maxdepth 1 -name '*.ipa' -exec cp {} $GITHUB_WORKSPACE/out/ \;
           ls -la $GITHUB_WORKSPACE/out
 
       - uses: actions/upload-artifact@v4
