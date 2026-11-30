@@ -68,6 +68,23 @@ jobs:
           cp bazel-bin/Telegram/Telegram.ipa $GITHUB_WORKSPACE/out/ || find bazel-bin/Telegram -maxdepth 1 -name '*.ipa' -exec cp {} $GITHUB_WORKSPACE/out/ \;
           ls -la $GITHUB_WORKSPACE/out
 
+      - name: Simulator screenshots
+        if: ${{ (github.event.inputs.configuration || 'debug_sim_arm64') == 'debug_sim_arm64' }}
+        continue-on-error: true
+        run: |
+          set -x
+          mkdir -p out/shots sim
+          unzip -q out/Telegram.ipa -d sim
+          APP=$(ls -d sim/Payload/*.app | head -1)
+          BID=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')][-1])")
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          sleep 10; xcrun simctl io "$DEV" screenshot out/shots/1_home.png
+          xcrun simctl launch "$DEV" "$BID"; sleep 25
+          xcrun simctl io "$DEV" screenshot out/shots/2_launch.png
+          rm -f out/Telegram.ipa
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
