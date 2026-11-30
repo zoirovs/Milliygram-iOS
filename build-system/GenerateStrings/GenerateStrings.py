@@ -445,6 +445,22 @@ static NSString * _Nonnull getPluralizationSuffix(uint32_t lc, int32_t value) {
     }
 }
 
+// Milliygram: ilova nomi "Telegram" -> "Milliygram" (Telegram Premium/Stars/Business, domenlar va @username tegilmaydi)
+static NSString * _Nonnull milliyBrand(NSString * _Nonnull value) {
+    if ([value rangeOfString:@"Telegram"].location == NSNotFound) {
+        return value;
+    }
+    static NSRegularExpression *regex = nil;
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        regex = [NSRegularExpression regularExpressionWithPattern:@"(?<![@/\\\\.\\\\w])Telegram(?![\\\\w]|\\\\.(org|me|com)|\\\\s+(Premium|Stars|Business|Gateway|Passport|Gift|Ads|API|Fragment|Support))" options:0 error:nil];
+    });
+    if (!regex) {
+        return value;
+    }
+    return [regex stringByReplacingMatchesInString:value options:0 range:NSMakeRange(0, value.length) withTemplate:@"Milliygram"];
+}
+
 static NSString * _Nonnull getSingle(_PresentationStrings * _Nullable strings, NSString * _Nonnull key,
     bool * _Nullable isFound) {
     NSString *result = nil;
@@ -483,6 +499,7 @@ static NSString * _Nonnull getSingle(_PresentationStrings * _Nullable strings, N
         if (isFound) {
             *isFound = true;
         }
+        result = milliyBrand(result);
     }
     return result;
 }
