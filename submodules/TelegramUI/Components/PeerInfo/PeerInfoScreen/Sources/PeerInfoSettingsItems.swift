@@ -222,6 +222,9 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
         }
     }
     
+    items[.shortcuts]!.append(PeerInfoScreenDisclosureItem(id: 100, text: "Milliygram", icon: PresentationResourcesSettings.chatFolders, action: {
+        interaction.openSettings(.milliygram)
+    }))
     items[.shortcuts]!.append(PeerInfoScreenDisclosureItem(id: 1, text: presentationData.strings.Settings_SavedMessages, icon: PresentationResourcesSettings.savedMessages, action: {
         interaction.openSettings(.savedMessages)
     }))

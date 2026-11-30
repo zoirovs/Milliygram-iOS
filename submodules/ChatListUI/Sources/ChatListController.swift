@@ -62,6 +62,7 @@ import HeaderPanelContainerComponent
 import HorizontalTabsComponent
 import GlobalControlPanelsContext
 import AlertComponent
+import MilliyKit
 import AlertHeaderComponent
 import AvatarComponent
 
@@ -2447,6 +2448,9 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
     
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        if case .chatList(.root) = self.location {
+            Milliy.chatListAppeared(context: self.context, controller: self)
+        }
                 
         if self.powerSavingMonitoringDisposable == nil {
             self.powerSavingMonitoringDisposable = (self.context.sharedContext.automaticMediaDownloadSettings

@@ -362,6 +362,13 @@ composer_icon_folders = ["Telegram"]
 ]
 
 filegroup(
+    name = "MilliyResources",
+    srcs = glob([
+        "Telegram-iOS/Milliy/*.json",
+    ]),
+)
+
+filegroup(
     name = "LaunchScreen",
     srcs = glob([
         "Telegram-iOS/Base.lproj/LaunchScreen.xib",
@@ -1928,6 +1935,7 @@ ios_application(
     ],
     resources = [
         ":LaunchScreen",
+        ":MilliyResources",
         #":DefaultAppIcon",
     ],
     frameworks = [

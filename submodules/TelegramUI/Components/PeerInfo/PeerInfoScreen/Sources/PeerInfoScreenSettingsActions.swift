@@ -18,6 +18,7 @@ import PasswordSetupUI
 import InstantPageCache
 import WalletContext
 import UndoUI
+import MilliyKit
 
 extension PeerInfoScreenNode {
     func openSettings(section: PeerInfoSettingsSection) {
@@ -82,6 +83,10 @@ extension PeerInfoScreenNode {
                     self.context.sharedContext.navigateToChatController(NavigateToChatControllerParams(navigationController: navigationController, context: self.context, chatLocation: .peer(peer)))
                 }
             })
+        case .milliygram:
+            if let controller = self.controller {
+                Milliy.openSettings(context: self.context, from: controller)
+            }
         case .recentCalls:
             push(CallListController(context: context, mode: .navigation))
         case .contacts:

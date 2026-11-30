@@ -494,6 +494,10 @@ private class AdMessagesHistoryContextImpl {
             guard let inputPeer else {
                 return .single((nil, nil, nil, []))
             }
+            // Milliygram: «Reklamani yashirish» (standart yoqiq) — homiy xabarlar so'ralmaydi
+            if UserDefaults.standard.object(forKey: "milliy_hide_ads") == nil || UserDefaults.standard.bool(forKey: "milliy_hide_ads") {
+                return .single((nil, nil, nil, []))
+            }
             var flags: Int32 = 0
             if let _ = messageId {
                 flags |= (1 << 0)
