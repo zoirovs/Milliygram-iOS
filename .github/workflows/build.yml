@@ -47,6 +47,9 @@ jobs:
         env:
           APP_ID: ${{ secrets.APP_ID }}
           APP_HASH: ${{ secrets.APP_HASH }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+          BUNDLE_ID: ${{ secrets.BUNDLE_ID }}
+          APPSTORE_ID: ${{ secrets.APPSTORE_ID }}
         run: |
           set -x
           SOURCE_DIR=/Users/Shared/telegram-ios
@@ -57,6 +60,26 @@ jobs:
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> $GITHUB_ENV
 
           CONFIG=build-system/appstore-configuration.json
+          if [ -n "$APP_ID" ] && [ -n "$APP_HASH" ]; then
+            CONFIG=$RUNNER_TEMP/milliygram-configuration.json
+            python3 - "$CONFIG" <<'PY'
+          import json, os, sys
+          json.dump({
+            "bundle_id": os.environ.get("BUNDLE_ID") or "uz.milliygram.app",
+            "api_id": os.environ["APP_ID"],
+            "api_hash": os.environ["APP_HASH"],
+            "team_id": os.environ.get("TEAM_ID") or "C67CF9S4VU",
+            "is_internal_build": "false",
+            "is_appstore_build": "true",
+            "appstore_id": os.environ.get("APPSTORE_ID") or "0",
+            "app_specific_url_scheme": "milliygram",
+            "premium_iap_product_id": "",
+            "enable_siri": False,
+            "enable_icloud": False
+          }, open(sys.argv[1], "w"), indent=1)
+          PY
+            echo "Milliygram configuration ishlatildi"
+          fi
           NOPROF=""; [ "${{ github.event.inputs.noprofiles || '1' }}" = "1" ] && NOPROF="--disableProvisioningProfiles"
           python3 build-system/Make/ImportCertificates.py --path build-system/fake-codesigning/certs
           python3 -u build-system/Make/Make.py \
